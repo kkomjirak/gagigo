@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>가지고 GAGIGO · 와이어프레임 미리보기</title>
+  <meta name="description" content="요청자–캐리어 1:1 경로 동행 배송 GAGIGO의 초기 모바일 와이어프레임 v0.2 초안입니다.">
+  <style>
+    :root { color-scheme: light; --ink: #221e27; --muted: #68616f; --violet: #5d14fe; --canvas: #f4f1f5; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); font-family: system-ui, sans-serif; line-height: 1.7; }
+    main { max-width: 48rem; margin: 0 auto; padding: clamp(1.5rem, 6vw, 4rem) 1.5rem; }
+    h1 { line-height: 1.2; letter-spacing: -.04em; }
+    a { color: var(--violet); text-underline-offset: .2em; }
+    a:focus-visible { outline: 3px solid #1d5fd1; outline-offset: 5px; }
+    .primary { display: inline-block; margin: 1rem 0; padding: .8rem 1.2rem; min-height: 44px; background: var(--violet); border-radius: .6rem; color: white; font-weight: 700; text-decoration: none; }
+    li a { display: inline-block; padding: .6rem 0; min-height: 44px; }
+    .note { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <p>GAGIGO · 가지고</p>
+    <h1>모바일 와이어프레임 v0.2</h1>
+    <p>요청자–캐리어 1:1 경로 동행 배송의 초기 검토용 초안입니다. 수정 예정이며, 실제 배송·결제 서비스가 아닙니다.</p>
+    <a class="primary" href="product/wireframes/GAGIGO_mobile_wireframes_v0.2.html">전체 22개 화면 보기</a>
+    <h2>보드별 보기</h2>
+    <ul>
+      <li><a href="product/wireframes/GAGIGO_mobile_wireframes_v0.2.html?board=A">A · 요청 등록 (01–08)</a></li>
+      <li><a href="product/wireframes/GAGIGO_mobile_wireframes_v0.2.html?board=B">B · 모집·제안·에스크로 (09–15)</a></li>
+      <li><a href="product/wireframes/GAGIGO_mobile_wireframes_v0.2.html?board=C">C · 픽업·배송·완료 (16–22)</a></li>
+    </ul>
+    <p class="note">모든 이름·주소·금액·위치는 합성 데이터입니다. 원본 HTML은 JavaScript를 사용하는 고정 폭 보드이며, 작은 화면에서는 가로 스크롤이 필요합니다.</p>
+    <p><a href="https://github.com/kkomjirak/gagigo">저장소와 문서 이력 보기</a> · 과거 3자 모델 문서는 역사 자료이며 현재 기준이 아닙니다.</p>
+  </main>
+</body>
+</html>
