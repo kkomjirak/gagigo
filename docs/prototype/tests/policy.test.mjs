@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {can} from '../js/policy.js';import {createFixture} from '../js/fixtures.js';
+test('opposite roles, spoofed actors and premature actions denied',()=>{const s=createFixture(); for(const a of [{actorRole:'carrier',actorId:'demo_carrier_01'},{actorRole:'requester',actorId:'demo_carrier_01'}]) assert.equal(can(a,'form.submit',s,{}),false);});

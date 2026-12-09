@@ -1,0 +1,3 @@
+import {el,region,link,note} from '../format.js';
+export function addresses(v){return el('div',{class:'route-summary'},el('p',{},`픽업: ${v.request.pickupAddress || 'DEMO 합정 인근 · 상세 비공개'}`),el('p',{},`전달: ${v.request.deliveryAddress || 'DEMO 성수 인근 · 인수 후 상세 공개'}`),v.request.recipientContact?el('p',{},`합성 연락 대상: ${v.request.recipientContact.label}`):null);}
+export function render(v){return el('article',{'data-screen':'match'},el('h1',{tabindex:'-1'},'✓ 매칭이 확정됐어요'),region('15','Mock 결제 성공',el('p',{class:'success'},'결제 성공으로 선택 캐리어와 1:1 매칭'),addresses(v),note('선택된 캐리어만 픽업 상세를 볼 수 있습니다. 전달지는 인수 확인 후 공개됩니다.'),link('픽업 화면 열기','#/pickup',{class:'button next'})));}

@@ -1,0 +1,2 @@
+import {el,button,note} from '../format.js';
+export function statusBanner(p){return el('div',{id:'storage-banner'},el('p',{class:'notice'},'합성 데모 · 실제 배송 아님'),p.message?el('aside',{class:'notice',role:p.mode==='NORMAL'?'status':'alert'},p.message,p.mode==='SAVE_FAILED'?button('저장 다시 시도','storage.retry'):null,p.external?button('메모리 계속 사용','storage.continue'):null):null,note('실제 금전·GPS·인증·사진 업로드 없음 · 운영 정책 미확정'));}

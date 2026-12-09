@@ -1,0 +1,2 @@
+import {el,button,link,note} from '../format.js';
+export function recoveryPanel(v){return el('div',{class:'notice'},el('h3',{},'Ⅱ 진행 보류 · 자동 완료/정산 없음'),el('p',{},v.statusLabel),note(`합성 문제 코드: ${v.exception?.reasonCode || '확인 대기'}`),note('주문·선택·금액·기존 증빙은 유지됩니다. 실제 회수·재배송·분쟁 정책은 미확정입니다.'),v.exception?button('문제 해결 재개 (데모)','demo.resumeIssue',{exceptionType:v.exception.type}):null,link('전체 재시작은 데모 제어실에서','#/demo',{class:'button'}));}

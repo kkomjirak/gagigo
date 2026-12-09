@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {scanSource} from '../../../tools/prototype-qa/static-check.mjs';
+for(const source of ['fetch("https://example.test")','node.innerHTML=user','navigator.geolocation.getCurrentPosition(fn)','<input type="file">','<script src="https://cdn.example.test/a.js">','<button onclick="bad()">','<input name="cvc">','<img src="/absolute.svg">'])test(`static detector rejects ${source}`,()=>assert.ok(scanSource(source,'probe.html').length));
+test('safe DOM and relative modules pass static scan',()=>assert.deepEqual(scanSource("import {el} from './format.js'; node.textContent=user;",'probe.js'),[]));

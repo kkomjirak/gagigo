@@ -1,0 +1,2 @@
+import {el,button,note} from '../format.js';
+export function emptyError(state){if(state==='loading')return el('div',{'aria-busy':'true'},el('p',{},'제안을 불러오는 중 (데모)'),el('div',{class:'skeleton','aria-hidden':'true'}),button('불러오기 완료 (데모)','market.ready'));if(state==='error')return el('div',{class:'notice error',role:'alert'},el('p',{},'제안 표시 오류 · 현재 거래는 유지됩니다.'),button('다시 시도','market.ready'));return el('div',{},el('h3',{},'아직 도착한 제안이 없어요'),note('요청은 모집 중입니다. 캐리어 보기로 전환해 직접 제안해 보세요.'));}

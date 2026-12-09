@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {screenCoverage,routes} from '../js/route-manifest.js';
+test('manifest covers the independent v0.2 baseline 01 through 22 exactly once',()=>{assert.deepEqual(screenCoverage.map(s=>s.screenId).sort(),Array.from({length:22},(_,i)=>String(i+1).padStart(2,'0')));for(const s of screenCoverage){assert.ok(routes.some(r=>r.id===s.routeId));assert.ok(s.expectedAction);assert.ok(s.testId);}});

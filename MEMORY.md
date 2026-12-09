@@ -5,29 +5,44 @@
 - Project root: `/mnt/hermes/workspace/GAGIGO`
 - Product documents: `docs/product/`
 - Current model: requester–carrier 1:1 route-aligned delivery; the recipient is a contact, not a separate approving transaction party.
-- Current flow reference: `docs/product/wireframes/GAGIGO_mobile_wireframes_v0.2.html` and its `_notes.md` screen map (3 boards, 22 screens; initial draft subject to revision).
-- Historical documents: UX v0.3–v0.5, prototype plan v0.1, pre-development checklist, `PRODUCT.md`, Notion/PDF/DOCX exports, `docs/superpowers/plans/`, and wireframes v0.1. Their three-party approval/negotiation flow is not the current baseline.
+- Current authority: `PRODUCT.md`; design: `docs/superpowers/specs/2026-12-09-gagigo-interactive-html-prototype-design.md`; detailed contract: `docs/superpowers/plans/2026-12-09-gagigo-interactive-html-prototype-implementation.md`.
+- Preserved visual/screen reference: `docs/product/wireframes/GAGIGO_mobile_wireframes_v0.2.html` and its `_notes.md` screen map (3 boards, 22 screens). Never edit original HTML/notes/PNGs.
+- Historical paths: `docs/superpowers/plans/2026-12-08-gagigo-flutter-prototype.md`; `docs/product/가지고_서비스_UX_기획_정리본_v0.3.md`, `docs/product/가지고_서비스_UX_기획_정리본_v0.4.md`, `docs/product/가지고_서비스_UX_기획_정리본_v0.5.md`; `docs/product/가지고_프로토타입_기획_초안_v0.1.md`; `docs/product/가지고_프로토타입_개발전_필수_고려사항_v0.1.md`; `docs/product/notion/`, `docs/product/pdf/`, `docs/product/가지고_서비스_UX_기획_정리본_v0.3.docx`; `docs/product/wireframes/GAGIGO_mobile_wireframes_v0.1.html` and same-version PNGs. PRODUCT and the current interactive plan/spec are not historical; do not classify the whole plans folder as history.
 
 ## Product Decisions
 
 - Product name: 가지고 (GAGIGO)
 - One app provides requester and carrier experiences. The recipient is a delivery contact, not a separate approval role.
 - Each delivery is a requester–carrier 1:1 transaction aligned with the carrier's existing route.
-- The default home is requester-focused; the carrier area appears after carrier registration.
-- Draft flow: request creation → carrier proposals → requester approval/hold/rejection → transaction lock → escrow payment success/confirmed match → pickup evidence → delivery/completion evidence → requester completion confirmation → settlement less fees.
+- The implemented home is requester-focused with synthetic accounts and explicit requester / carrier A/B switching. There is no real identity verification, registration or chat implementation; demo contact UX is synthetic only. Role switching changes UI perspective, never transaction parties/history.
+- Current prototype flow: request creation → carrier proposals → requester approval/hold/rejection → transaction lock → Mock escrow payment success/confirmed match → pickup evidence → delivery/completion evidence → requester completion confirmation → Mock settlement less synthetic fees.
 - Requesters can select multiple transport modes with estimated ranges and proposal caps. Carriers propose their mode, price and pickup/delivery ETA. Haggling and counteroffers are excluded.
 - Payment failure retains the remaining lock and retry option; mismatched pickup and unsafe delivery expose refusal/report/recovery states. No silent automatic completion.
 - Exact pickup address is disclosed after payment success, delivery address after pickup; valuation evidence stays private to the requester/platform.
 - Prices, fees, names, addresses and locations in the wireframe are synthetic review examples, not finalized operating policy.
 - Static Pages entry: `docs/index.html`; source: `main` + `/docs`; preserved v0.2 HTML/PNGs/notes remain unchanged during publication.
-- All launch users must register and complete identity verification; local/QA development uses synthetic verified accounts only.
+- Existing launch premise remains registration and identity verification for all launch users, with the carrier area exposed after carrier registration. This is not implemented by demo role switching and is not changed here; providers and real contact/privacy policies need separate production decisions. Local/QA uses synthetic verified accounts only.
 - Before match confirmation, disclose approximate areas/distances rather than exact addresses or carrier coordinates.
-- After pickup, share live carrier location only for the active delivery; stop sharing at completion, cancellation, or dispute.
+- After pickup, show synthetic location only during active delivery. At interruption/end/problem states remove location, map and ETA from the DOM; resuming needs an explicit new synthetic update.
 - Professional carrier features and advanced automatic matching are post-launch extensions.
 
 ## Design System Registry
 
-- v0.2 wireframe token draft: `docs/product/wireframes/GAGIGO_mobile_wireframes_v0.2.html`.
+- Sole implemented registry (after implementation/visual review): `docs/prototype/DESIGN.md`; no root duplicate DESIGN. Wireframe tokens are preserved reference only.
 - Semantic accents: violet `#5D14FE` = active/confirmed primary action; amber `#FAB310` = next action/current attention. Remaining hierarchy is neutral surface/ink/line/muted tokens.
-- CSS variables define spacing, type scale, radius, shadow, and focus ring. Wireframe frames use 370×790px and 44px-or-larger CTA touch targets.
-- This is an unapproved prototype draft; do not treat earlier planning-document teal/navy styling as the application design system.
+- Implemented `docs/prototype/css/tokens.css` owns semantic colors, spacing, type, shape, focus and motion. Fluid mobile shell / 480px desktop cap, 44px targets / 48px primary, linked errors, reduced motion; never reuse the wireframe's fixed 370×790 frames as app layout.
+- Actual screen reader speech, physical mobile keyboard/safe-area, Safari/Firefox remain unverified; no WCAG certification claim.
+
+## Runtime and Review Lessons
+
+- `docs/prototype/js/reducer.js` is the sole domain transition authority; `schema.js` validates structure/references; `policy.js` enforces actor/action guards; `selectors.js` removes private data before DOM rendering; `router.js` / `route-manifest.js` guard hash routes without advancing transactions. Screens/components render view models; `main.js` wires events; `fixtures.js` owns synthetic scenarios.
+- Permission/disclosure: only selected carrier sees exact pickup after payment success and delivery after pickup confirmation. Carrier never sees valuation evidence; non-selected carrier stays public. This is demo UX, not localStorage authentication/security.
+- Payment: unknown or restored pending stays on the same attempt/key for recheck; only explicit failed payment allows a new retry attempt. Reject stale callbacks; keep locked amount/offer. No completion or settlement without explicit requester confirmation.
+- Storage: `store.js`, key `gagigo.prototype.v1`, schemaVersion 1. Preserve FUTURE/CORRUPT/UNSUPPORTED original bytes, block automatic/retry writes, reset only after consent and successful removal. Getter/set/remove failures keep honest memory-only/error UI. Draft debounce is 250ms with navigation/role/pagehide flush; persistence failure/protected storage cannot guarantee reload retention.
+- Review lesson: `request-input.js` and `ui.requestEdits` preserve rejected raw input, including nested/control-character edits, separately from canonical request values. 거부 raw 입력을 보존하고 미수정 상태에서는 canonical 이전 값 제출 차단. Unrelated edits, role switch, navigation and successful-storage reload must not discard raw errors or let valid prior values be submitted. Each edit must be explicitly corrected; preset/mode-removal replacements require adjacent explanations. Never silently trim away rejected controls.
+
+## Local Execution and Release Gate
+
+- HTML/CSS/JavaScript ES modules, no-build (무빌드), no runtime package/API dependency. From root: `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs`, then http://127.0.0.1:8000/ → new link, or http://127.0.0.1:8000/prototype/#/home. `file://` is unsupported.
+- Node regression: `node --test docs/prototype/tests/*.test.mjs`; static boundary: `node tools/prototype-qa/static-check.mjs`; Chromium: `npm exec --prefix tools/prototype-qa -- playwright test --config tools/prototype-qa/playwright.config.mjs`. Playwright is development-only in `tools/prototype-qa/`; runtime syntax uses `node --check`; app build / TS typecheck N/A, no separate app lint runner.
+- P7 updates local docs/entry links only. Preserve original v0.2/board links and all shared pre-existing changes. Independent reviewer exact-source approval plus separate P8 deployment instruction is required before commit/push/Pages changes. Local implementation is not a remote deployment.
