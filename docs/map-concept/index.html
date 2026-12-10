@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>GAGIGO 지도 경험 · 시각 방향 검토</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <a class="skip" href="#review">미리보기로 건너뛰기</a>
+  <main class="review-page" id="review">
+    <header class="review-header">
+      <p class="eyebrow">GAGIGO · MAP EXPERIENCE / APPROVAL PREVIEW</p>
+      <h1>경로가 먼저 보이는 주소 선택</h1>
+      <p>합성 데이터 전용 · SDK, GPS, 실제 길찾기 연결 없음</p>
+    </header>
+
+    <section class="direction-summary" aria-labelledby="direction-title">
+      <div>
+        <p class="eyebrow">RECOMMENDED</p>
+        <h2 id="direction-title">A. Route-first bottom sheet</h2>
+        <p>두 지점과 다음 선택을 같은 화면에서 읽습니다. 검색은 지도를 떠나지 않고 시트 안에서 집중합니다.</p>
+      </div>
+      <div class="comparison" aria-label="시각 방향 비교">
+        <article class="comparison-card recommended">
+          <p class="direction-letter">A</p>
+          <h3>경로 우선</h3>
+          <p>두 핀, 경로, 확인 시트가 함께 남습니다.</p>
+        </article>
+        <article class="comparison-card">
+          <p class="direction-letter">B</p>
+          <h3>검색 우선</h3>
+          <p>검색 집중은 좋지만 배송 관계가 잠시 사라집니다.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="state-bar" aria-labelledby="state-title">
+      <h2 id="state-title">상태 미리보기</h2>
+      <p id="state-description" class="sr-only">기본 경로 선택 화면</p>
+      <div class="state-actions" role="group" aria-describedby="state-description" aria-label="지도 상태 전환">
+        <button type="button" class="state-button" data-state="default" aria-pressed="true">기본</button>
+        <button type="button" class="state-button" data-state="loading" aria-pressed="false">로딩</button>
+        <button type="button" class="state-button" data-state="empty" aria-pressed="false">검색 결과 없음</button>
+        <button type="button" class="state-button" data-state="error" aria-pressed="false">지도 오류</button>
+        <button type="button" class="state-button" data-state="outside" aria-pressed="false">서비스 지역 밖</button>
+      </div>
+    </section>
+
+    <section class="phone-stage" aria-label="모바일 경로 선택 핵심 화면">
+      <article class="map-shell" data-state="default" aria-label="경로 선택 미리보기">
+        <header class="app-header">
+          <button class="icon-button back" type="button" aria-label="이전 화면으로">←</button>
+          <div><p class="brand">가지고</p><h2>경로 선택</h2></div>
+          <span class="synthetic-badge">합성</span>
+        </header>
+
+        <div class="endpoint-tabs" role="tablist" aria-label="선택할 지점">
+          <button type="button" role="tab" aria-selected="true" id="pickup-tab" aria-controls="pickup-panel">보내는 곳</button>
+          <button type="button" role="tab" aria-selected="false" id="dropoff-tab" aria-controls="dropoff-panel">받는 곳</button>
+        </div>
+
+        <section class="map-stage" aria-label="합성 경로 지도">
+          <div class="map-grid" aria-hidden="true"></div>
+          <div class="map-water water-a" aria-hidden="true"></div>
+          <div class="map-water water-b" aria-hidden="true"></div>
+          <div class="street street-a" aria-hidden="true"></div>
+          <div class="street street-b" aria-hidden="true"></div>
+          <svg class="route-line" viewBox="0 0 390 264" preserveAspectRatio="none" aria-hidden="true"><path d="M75 177C117 161 126 100 190 116S259 167 317 80"/></svg>
+          <img class="map-marker pickup-marker" src="./assets/marker-pickup.svg" alt="보내는 곳: DEMO 합정 인근">
+          <img class="map-marker dropoff-marker" src="./assets/marker-dropoff.svg" alt="받는 곳: DEMO 성수 인근">
+          <img class="map-marker midpoint-marker" src="./assets/marker-midpoint.svg" alt="중앙 선택 후보">
+          <div class="map-controls" aria-label="지도 조작">
+            <button class="map-control is-disabled" type="button" disabled aria-describedby="location-help"><img src="./assets/control-current-location.svg" alt=""><span class="sr-only">현재 위치</span></button>
+            <button class="map-control" type="button" data-action="search"><img src="./assets/control-search.svg" alt=""><span class="sr-only">주소 검색</span></button>
+            <button class="map-control" type="button" data-action="overview"><img src="./assets/control-route-overview.svg" alt=""><span class="sr-only">전체 경로 보기</span></button>
+          </div>
+          <p class="location-help" id="location-help">현재 위치 연결은 이 검토 범위에 포함되지 않습니다.</p>
+          <div class="map-loading" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="map-error" role="alert"><strong>지도를 불러오지 못했습니다</strong><span>주소 목록으로 계속 선택할 수 있습니다.</span><button type="button" data-action="retry"><img src="./assets/control-retry.svg" alt="">다시 시도</button></div>
+        </section>
+
+        <section class="bottom-sheet" id="pickup-panel" role="tabpanel" aria-labelledby="pickup-tab">
+          <div class="sheet-handle" aria-hidden="true"></div>
+          <p class="sheet-kicker">1 / 2 · 보내는 곳</p>
+          <h2 data-copy="heading">보내는 곳을 골라 주세요</h2>
+          <p class="sheet-copy" data-copy="body">지도에서 위치를 고르거나 주소를 검색하세요. 선택 뒤에 주소를 한 번 더 확인합니다.</p>
+          <dl class="route-text-alternative">
+            <div><dt>보내는 곳</dt><dd>DEMO 합정 인근 · 선택 후보</dd></div>
+            <div><dt>받는 곳</dt><dd>DEMO 성수 인근 · 확인됨</dd></div>
+            <div><dt>합성 경로</dt><dd>1.8km · 12분 · 데모</dd></div>
+          </dl>
+          <p class="status-notice" data-copy="notice">중앙 핀을 기준으로 후보를 찾았습니다. 실제 GPS를 사용하지 않습니다.</p>
+          <button class="primary-action" type="button" data-action="confirm">이 위치로 선택</button>
+        </section>
+      </article>
+      <p class="viewport-note">320px · 375px · 430px에서 유동 폭으로 검토. 고정 프레임이 아닌 실제 reflow를 사용합니다.</p>
+    </section>
+
+    <section class="asset-register" aria-labelledby="assets-title">
+      <div><p class="eyebrow">PROVIDER-NEUTRAL ASSETS</p><h2 id="assets-title">핀과 지도 조작 아이콘</h2></div>
+      <ul class="asset-grid">
+        <li><img src="./assets/marker-pickup.svg" alt="보내는 곳 핀"><span>보내는 곳</span></li>
+        <li><img src="./assets/marker-dropoff.svg" alt="받는 곳 핀"><span>받는 곳</span></li>
+        <li><img src="./assets/marker-midpoint.svg" alt="중앙 선택 핀"><span>중앙 선택</span></li>
+        <li><img src="./assets/marker-carrier.svg" alt="캐리어 핀"><span>캐리어</span></li>
+        <li><img src="./assets/marker-request.svg" alt="요청 핀"><span>요청</span></li>
+        <li><img src="./assets/marker-request-selected.svg" alt="선택 요청 핀"><span>선택 요청</span></li>
+        <li><img src="./assets/control-current-location.svg" alt="현재 위치 아이콘"><span>현재 위치</span></li>
+        <li><img src="./assets/control-search.svg" alt="검색 아이콘"><span>검색</span></li>
+        <li><img src="./assets/control-route-overview.svg" alt="전체 경로 보기 아이콘"><span>전체 경로</span></li>
+        <li><img src="./assets/control-retry.svg" alt="재시도 아이콘"><span>재시도</span></li>
+      </ul>
+    </section>
+  </main>
+  <script src="./preview.js"></script>
+</body>
+</html>
