@@ -55,7 +55,9 @@ Raw palette values are intentionally isolated to the primitive section of `token
 
 ### Form and evidence surfaces
 
-Labels, hint text, invalid descriptions, check controls, preview aspect ratios, and native select/input/textarea controls are styled without custom fake widgets. Invalid fields use a thicker danger border plus linked error copy. Preview SVGs remain bundled synthetic assets.
+Labels, optional field-specific hint text, invalid descriptions, check controls, preview aspect ratios, and native select/input/textarea controls are styled without custom fake widgets. Helper nodes and `aria-describedby` hint references are omitted when no explanation exists; live errors add only real error IDs and correction removes them. Invalid fields use a thicker danger border plus linked error copy. Preview SVGs remain bundled synthetic assets.
+
+Request review requires valid input and one disclosure acknowledgement. The schema v1 `syntheticAcknowledged` boolean remains readable and unchanged but is not a UI or submission prerequisite. Scenario buttons display Korean labels while retaining the English action/storage keys. Repeated synthetic-data/privacy warnings and fallback helper copy are absent; functional Mock payment, synthetic-location and field labels remain.
 
 Request input policy is implemented in `js/request-input.js` and `ui.requestEdits`, with detailed cases in `tests/request-input-policy.md`. Rejected raw text/numbers remain inert draft UI data, separate from canonical request values; unrelated edits, role changes, navigation and successful-storage reload preserve them. Any unresolved edit blocks relevant forward steps, review and submission instead of silently submitting a previous valid value. Control characters (including trailing LF, tabs and DEL) are rejected before trim, not silently removed. Inline `aria-invalid` / `aria-describedby` errors persist until that field is corrected. The size preset and transport-mode removal controls explain adjacent to the control when they replace or remove associated raw edits. This is a demo input contract, not a real privacy detector or commercial shipping policy.
 

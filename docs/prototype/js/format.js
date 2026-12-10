@@ -12,4 +12,3 @@ export const button=(label,action,payload={},attrs={})=>el('button',{type:'butto
 export const link=(label,route,attrs={})=>el('a',{href:route,'data-route':route,...attrs},label);
 export const region=(id,title,...children)=>el('section',{'data-testid':`screen-${id}`,'aria-labelledby':`title-${id}`},el('h2',{id:`title-${id}`},title),...children);
 export const note=text=>el('p',{class:'note'},text);
-export const warning='실제 개인정보 입력 금지 · 합성 예시만 사용';

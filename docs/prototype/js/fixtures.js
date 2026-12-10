@@ -5,7 +5,7 @@ export const demoRequest = () => ({
  pickupArea:'demo_hapjeong',deliveryArea:'demo_seongsu',pickupAddress:'DEMO 합정 샘플길 00, 가상 인수점',deliveryAddress:'DEMO 성수 샘플길 00, 가상 전달점',recipientContact:{label:'데모 수령 연락 대상',note:'합성 앱 내 메시지 대상'},
  itemName:'DEMO 소형 가전',itemCategory:'small-appliance',photoPreviews:['demo_item_01'],valueEvidencePreview:'demo_value_01',declaredValueWon:120000,sizePreset:'small',dimensionsCm:{width:20,height:15,depth:10},weightKg:3.2,quantity:1,soloCarry:true,
  handlingTags:['fragile','upright'],restrictedGoodsConfirmed:true,packagingConfirmed:true,deadline:'2026-12-09T18:00:00.000Z',contactBeforeArrival:true,dropoffPreference:{mode:'direct',consented:false,placeDescription:''},transportModes:['car','transit','motorcycle'],
- offerCapsWon:{car:{minWon:10000,maxWon:15000,capWon:16000},transit:{minWon:8000,maxWon:11000,capWon:12000},motorcycle:{minWon:8000,maxWon:12000,capWon:13000}},requestNote:'합성 예시만 사용',disclosureAcknowledged:false,syntheticAcknowledged:false,sameAddressAcknowledged:false
+ offerCapsWon:{car:{minWon:10000,maxWon:15000,capWon:16000},transit:{minWon:8000,maxWon:11000,capWon:12000},motorcycle:{minWon:8000,maxWon:12000,capWon:13000}},requestNote:'파손에 주의해 주세요',disclosureAcknowledged:false,syntheticAcknowledged:false,sameAddressAcknowledged:false
 });
 export function createFixture(name='happy') {
  if(!scenarios.includes(name)) throw new Error('Unknown scenario');

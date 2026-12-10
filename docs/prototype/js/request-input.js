@@ -13,4 +13,4 @@ export function inputPatch(request,{path,raw,badInput}){
  owner[parts.at(-1)]=value;
  return {patch,invalid};
 }
-export function requestInputErrors(state,step=4){return (state.ui.requestEdits || []).filter(e=>inputStep(e.path)<=step).map(e=>({path:e.path,code:'REJECTED_INPUT',message:/[\u0000-\u001f\u007f]/u.test(e.raw)?'줄바꿈·탭 등 제어문자 없이 한 줄로 입력해 주세요. 수정 전에는 진행·검토·등록할 수 없습니다.':'데모 입력 범위와 형식을 확인해 주세요. 수정 전에는 진행·검토·등록할 수 없습니다.'}));}
+export function requestInputErrors(state,step=4){return (state.ui.requestEdits || []).filter(e=>inputStep(e.path)<=step).map(e=>({path:e.path,code:'REJECTED_INPUT',message:/[\u0000-\u001f\u007f]/u.test(e.raw)?'줄바꿈·탭 등 제어문자 없이 한 줄로 입력해 주세요. 수정 전에는 진행·검토·등록할 수 없습니다.':'입력값의 범위와 형식을 확인해 주세요. 수정 전에는 진행·검토·등록할 수 없습니다.'}));}

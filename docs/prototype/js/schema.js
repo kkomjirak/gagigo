@@ -33,7 +33,7 @@ export const requestShape = {
 export function validateRequest(r,step=4,clockIso=null) {
  const errors=[];
  const add=(path,message)=>errors.push({path,code:'INVALID_REQUEST',message});
- if(!object(requestShape)(r)) { add('request','데모 입력 범위와 형식을 확인해 주세요.'); return errors; }
+ if(!object(requestShape)(r)) { add('request','입력값의 범위와 형식을 확인해 주세요.'); return errors; }
  if(step>=1) {
   for(const k of ['pickupArea','deliveryArea','pickupAddress','deliveryAddress']) if(!r[k] || r[k].length<2) add(k,'합성 경로를 입력해 주세요.');
   if(r.recipientContact.label.length<2) add('recipientContact.label','연락 대상 라벨은 2자 이상입니다.');
@@ -41,7 +41,7 @@ export function validateRequest(r,step=4,clockIso=null) {
  }
  if(step>=2) {
   if(r.itemName.length<2) add('itemName','물품명은 2자 이상입니다.');
-  for(const k of ['itemCategory','sizePreset','declaredValueWon','weightKg','quantity']) if(r[k]===null || r[k]==='') add(k,'데모 입력 범위의 값을 입력해 주세요.');
+  for(const k of ['itemCategory','sizePreset','declaredValueWon','weightKg','quantity']) if(r[k]===null || r[k]==='') add(k,'필수 값을 입력해 주세요.');
   for(const k of ['width','height','depth']) if(!number(r.dimensionsCm[k])) add(`dimensionsCm.${k}`,'치수는 0 초과 1,000cm 이하입니다.');
  }
  if(step>=3) {
@@ -52,7 +52,7 @@ export function validateRequest(r,step=4,clockIso=null) {
   if(Object.keys(r.offerCapsWon).length!==r.transportModes.length) add('offerCapsWon','선택 수단별 범위를 입력해 주세요.');
   for(const m of r.transportModes) { const c=r.offerCapsWon[m]; if(!c || ![c.minWon,c.maxWon,c.capWon].every(integer(0)) || c.minWon>c.maxWon || c.maxWon>c.capWon) add(`offerCapsWon.${m}.capWon`,'예상 최소 ≤ 최대 ≤ 제안 상한이어야 합니다.'); }
  }
- if(step>=4) for(const k of ['disclosureAcknowledged','syntheticAcknowledged']) if(!r[k]) add(k,'내용 확인에 동의해 주세요.');
+ if(step>=4 && !r.disclosureAcknowledged) add('disclosureAcknowledged','단계별 정보 공개를 확인해 주세요.');
  return errors;
 }
 export const offerShape={id:id('offer'),orderId:one('demo_order_01'),carrierId:one(...carriers),transportMode:one(...modes),amountWon:integer(1),pickupEtaMinutes:integer(1,1440),deliveryEtaMinutes:integer(1,1440),status:one('ACTIVE','HELD','REJECTED','WITHDRAWN','BLOCKED','SELECTED'),createdAt:iso};

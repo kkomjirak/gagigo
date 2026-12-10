@@ -26,7 +26,7 @@ export function reduce(state,action) {
  case 'ui.switchCarrier':require(exactPayload(p,['carrierId']) && carriers.includes(p.carrierId));s.ui.activeCarrierId=p.carrierId;emit=false;break;
  case 'ui.navigate':require(exactPayload(p,['route']) && typeof p.route==='string' && p.route.length<=120);s.ui.lastRoute=p.route;emit=false;break;
  case 'form.patch':{
-  require(exactPayload(p,['patch']) && validPatch(p.patch),'데모 입력 범위를 확인해 주세요.');Object.assign(o.request,p.patch);
+  require(exactPayload(p,['patch']) && validPatch(p.patch),'입력값의 범위를 확인해 주세요.');Object.assign(o.request,p.patch);
   // Explicit mode removal discards that mode's ranges; a chosen preset replaces
   // custom dimensions. Unrelated nested/checkbox patches never clear raw edits.
   if(s.ui.requestEdits)s.ui.requestEdits=s.ui.requestEdits.filter(e=>!(e.path.startsWith('offerCapsWon.') && !o.request.transportModes.includes(e.path.split('.')[1])) && !(e.path.startsWith('dimensionsCm.') && p.patch.sizePreset && p.patch.sizePreset!=='custom' && p.patch.dimensionsCm));
@@ -39,7 +39,7 @@ export function reduce(state,action) {
   emit=false;break;
  }
  case 'form.nextStep':require(exactPayload(p,['step']) && [1,2,3].includes(p.step));require(!requestInputErrors(s).length,'미수정 입력 오류를 먼저 확인해 주세요.');require(!validateRequest(o.request,p.step,s.mock.clockIso).length,validateRequest(o.request,p.step,s.mock.clockIso)[0]?.message);emit=false;break;
- case 'form.submit':empty();require(!requestInputErrors(s).length,'미수정 입력 오류를 먼저 확인해 주세요.');require(!validateRequest(o.request,4,s.mock.clockIso).length,'필수 입력과 두 동의를 확인해 주세요.');o.status='RECRUITING';break;
+ case 'form.submit':empty();require(!requestInputErrors(s).length,'미수정 입력 오류를 먼저 확인해 주세요.');require(!validateRequest(o.request,4,s.mock.clockIso).length,'필수 입력과 단계별 정보 공개 확인이 필요합니다.');o.status='RECRUITING';break;
  case 'market.createOffer':require(validOfferInput(p,o.request,s.mock.clockIso),'수단·상한·양의 정수 ETA·합성 기한을 확인해 주세요.');s.offers.push({id:`demo_offer_${seq}`,orderId:o.id,carrierId:action.actorId,...p,status:'ACTIVE',createdAt:timestamp});o.status='OFFER_REVIEW';summary.offerId=`demo_offer_${seq}`;break;
  case 'market.holdOffer':case 'market.rejectOffer':case 'market.withdrawOffer':case 'market.approveOffer':{
   require(exactPayload(p,['offerId']));const f=s.offers.find(x=>x.id===p.offerId);summary.offerId=f.id;
