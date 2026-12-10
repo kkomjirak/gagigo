@@ -118,6 +118,22 @@ section:last-child {
   z-index: var(--z-base);
 }
 
+/* The sheet is in document flow: neither CTA nor product chrome covers attribution. */
+.map-picker { display: grid; gap: var(--space-3); margin-block: var(--space-4) var(--space-6); min-width: 0; }
+.map-endpoints { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.map-toolbar { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.map-toolbar > button { flex: 1 1 8rem; }
+.map-stage { position: relative; min-height: var(--map-stage-height); height: var(--map-stage-height); isolation: isolate; }
+.map-canvas { position: absolute; inset: 0; }
+.map-sheet { display: grid; gap: var(--space-3); padding: var(--space-4); border-radius: 0 0 var(--radius-md) var(--radius-md); }
+.map-picker [hidden] { display: none; }
+[data-request-manual] { margin-block-start: var(--space-6); }
+form:has([data-map-picker]) > .sticky-actions { position: static; }
+[data-map-picker] :is(input,button) { scroll-margin-block: var(--space-6) calc(var(--nav-height) + var(--space-6)); }
+@media (max-height: 32rem) {
+ .app-shell:has(#map-query:focus) .bottom-nav { position: static; }
+}
+
 .skip {
   background: var(--color-surface);
   border-radius: var(--radius-sm);

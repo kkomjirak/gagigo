@@ -91,6 +91,11 @@
   --shadow-shell: 0 1.5rem 4rem var(--color-shadow);
   --shadow-raised: 0 0.75rem 2rem var(--color-shadow);
   --shadow-focus: 0 0 0 var(--focus-width) var(--color-focus);
+  --map-action-primary: var(--color-action-primary);
+  --map-action-next: var(--color-action-next);
+  --map-focus: var(--color-focus);
+  --map-stage-height: 264px;
+  --map-attribution-clearance: 32px;
   --motion-fast: 140ms;
   --motion-standard: 200ms;
   --easing-standard: ease;
