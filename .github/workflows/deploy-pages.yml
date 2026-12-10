@@ -1,0 +1,92 @@
+name: Verify and deploy Pages
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# PR verification never receives deployment permissions or the runtime key.
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out exact event source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install development-only QA dependencies
+        working-directory: tools/prototype-qa
+        run: npm ci
+      - name: Install Chromium and system dependencies
+        run: npm exec --prefix tools/prototype-qa -- playwright install --with-deps chromium
+      - name: Node regression and static boundary
+        run: |
+          node --test docs/prototype/tests/*.test.mjs tools/pages/build-pages.test.mjs
+          node tools/prototype-qa/static-check.mjs
+      - name: Syntax and whitespace
+        run: |
+          while IFS= read -r -d '' file; do
+            node --check "$file"
+          done < <(find docs/prototype/js -type f -name '*.js' -print0)
+          node --check docs/prototype/runtime-config.js
+          node --check tools/pages/build-pages.mjs
+          node --check tools/prototype-qa/playwright.public.config.mjs
+          node --check tools/prototype-qa/tests/map-public.spec.mjs
+          git diff --check
+      - name: Complete local Chromium regression (fake SDK only)
+        env:
+          PLAYWRIGHT_NO_COPY_PROMPT: '1'
+        run: npm exec --prefix tools/prototype-qa -- playwright test --config tools/prototype-qa/playwright.config.mjs
+
+  stage:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: write
+    steps:
+      - name: Check out the same exact source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Configure Pages (does not enable or switch the site)
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+        with:
+          enablement: false
+      - name: Stage browser-public configuration only in the disposable artifact
+        env:
+          KAKAO_MAP_JAVASCRIPT_KEY: ${{ secrets.KAKAO_MAP_JAVASCRIPT_KEY }}
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          node tools/pages/build-pages.mjs --source docs --output .pages --manifest .pages-manifest.json --source-sha "$SOURCE_SHA"
+          node --check .pages/prototype/runtime-config.js
+          git diff --exit-code -- docs
+      - name: Upload only staged Pages files (not the manifest or QA evidence)
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: .pages
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: stage
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy verified artifact
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

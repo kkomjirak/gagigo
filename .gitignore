@@ -59,3 +59,7 @@ tmp/
 credentials.json
 service-account*.json
 secrets/
+
+# Disposable Pages staging and exact-source release evidence
+/.pages/
+/.pages-manifest.json
