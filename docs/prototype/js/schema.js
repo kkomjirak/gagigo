@@ -25,7 +25,7 @@ export const requestShape = {
  pickupAddress:text(160),deliveryAddress:text(160),recipientContact:object({label:text(40),note:text(200)}),
  itemName:text(60),itemCategory:one('','box','small-appliance','other'),photoPreviews:photos('item'),valueEvidencePreview:nullable(one('demo_value_01')),
  declaredValueWon:draftNumber(integer(0)),sizePreset:one('','small','medium','custom'),dimensionsCm:object({width:draftNumber(number),height:draftNumber(number),depth:draftNumber(number)}),
- weightKg:draftNumber(number),quantity:draftNumber(integer(1,99)),soloCarry:bool,handlingTags:array(one('fragile','upright','dry'),3,true),restrictedGoodsConfirmed:bool,packagingConfirmed:bool,
+ weightKg:draftNumber(number),quantity:draftNumber(integer(1,99)),soloCarry:bool,handlingTags:array(one('fragile','upright','dry','freshness'),4,true),restrictedGoodsConfirmed:bool,packagingConfirmed:bool,
  deadline:value=>value==='' || iso(value),contactBeforeArrival:bool,dropoffPreference:object({mode:one('direct','unattended'),consented:bool,placeDescription:text(200)}),
  transportModes:array(one(...modes),5,true),offerCapsWon:partial(Object.fromEntries(modes.map(m=>[m,cap]))),requestNote:text(200),
  disclosureAcknowledged:bool,syntheticAcknowledged:bool,sameAddressAcknowledged:bool

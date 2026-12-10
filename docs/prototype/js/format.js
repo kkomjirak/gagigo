@@ -1,6 +1,7 @@
 export const won = value => `${new Intl.NumberFormat('ko-KR').format(value ?? 0)}원`;
 export const time = value => value ? `${value.slice(11,16)} UTC (합성)` : '기록 없음';
 export const modeLabels={walk:'도보',transit:'대중교통',bicycle:'자전거',motorcycle:'이륜차',car:'자동차'};
+export const handlingLabels={fragile:'파손 주의',upright:'세워서 운반',dry:'습기 주의',freshness:'신선도 유지'};
 // Text nodes are the only path for user-provided strings.
 export function el(tag,attrs={},...children) {
  const node=document.createElement(tag);
