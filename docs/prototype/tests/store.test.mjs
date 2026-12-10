@@ -1,4 +1,15 @@
+import {createMapSession,DEMO_SERVICE_AREAS} from '../js/maps/map-session.js';
 import test from 'node:test';import assert from 'node:assert/strict';import {createStore,STORAGE_KEY} from '../js/store.js';import {createFixture} from '../js/fixtures.js';
+test('map confirmation persists only existing canonical fields through flush/reload',()=>{
+ const storage=memory(),store=createStore({storage}),session=createMapSession();
+ session.propose({id:'demo',label:'DEMO 후보',addressText:'DEMO 합성 지도 주소',...DEMO_SERVICE_AREAS.demo_hapjeong.center,areaCode:'demo_hapjeong',source:'search'});
+ session.beginSearch('DEMO memory-only query');const {candidate}=session.confirmCandidate();
+ store.dispatch({type:'form.patch',actorRole:'requester',actorId:'demo_requester_01',payload:{patch:{pickupArea:candidate.areaCode,pickupAddress:candidate.addressText}}});store.flush();
+ assert.equal(STORAGE_KEY,'gagigo.prototype.v1');assert.equal(JSON.parse(storage.raw).schemaVersion,1);
+ for(const key of ['lat','lng','candidate','kakao','search'])assert.ok(!storage.raw.includes('"'+key+'"'));
+ assert.ok(!storage.raw.includes('DEMO memory-only query'));
+ const reloaded=createStore({storage});assert.equal(reloaded.getState().order.request.pickupAddress,candidate.addressText);assert.equal(createMapSession().getState().confirmed.pickup,null);
+});
 const memory=(initial=null)=>({raw:initial,getItem(){return this.raw},setItem(k,v){this.raw=v},removeItem(){this.raw=null}});
 test('future/corrupt/unsupported bytes protected even after dispatch and retry',()=>{for(const raw of ['{"schemaVersion":5,"private":"keep"}','{bad','{}']){const storage=memory(raw),store=createStore({storage});store.dispatch({type:'ui.switchRole',actorRole:'demo',actorId:'demo_controller',payload:{role:'carrier'}});store.flush();store.retryPersistence();assert.equal(storage.raw,raw);assert.notEqual(store.getPersistence().mode,'NORMAL');}});
 test('valid state saved, failed save retains memory, retry does not replay',()=>{const storage=memory(),store=createStore({storage});storage.setItem=()=>{throw new Error('quota')};const r=store.dispatch({type:'ui.switchRole',actorRole:'demo',actorId:'demo_controller',payload:{role:'carrier'}});assert.equal(r.ok,true);assert.equal(store.getState().ui.activeRole,'carrier');assert.equal(store.getPersistence().mode,'SAVE_FAILED');storage.setItem=function(k,v){this.raw=v};store.retryPersistence();assert.equal(JSON.parse(storage.raw).ui.activeRole,'carrier');assert.equal(store.getState().events.length,0);});

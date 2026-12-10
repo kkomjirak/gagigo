@@ -10,3 +10,8 @@ test('reject non-envelopes, unsafe numbers and prototype keys',()=>{
  for(const value of [null,{},[],{schemaVersion:1,order:{status:'SETTLED'}},JSON.parse('{"__proto__":{}}')]) assert.equal(validateState(value).ok,false);
 });
 test('submission requires a complete request',()=>assert.ok(validateRequest({},4).length));
+test('schema rejects every transient map key on envelope and request',()=>{
+ for(const key of ['phase','activeEndpoint','candidate','confirmed','search','serviceArea','errorCode','lat','lng','kakao'])for(const target of ['envelope','request']){
+  const state=createFixture();(target==='request'?state.order.request:state)[key]=null;assert.equal(validateState(state).ok,false,key);
+ }
+});
