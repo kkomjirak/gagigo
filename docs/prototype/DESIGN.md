@@ -63,6 +63,34 @@ Handling conditions use one shared Korean label registry across the request form
 
 Request input policy is implemented in `js/request-input.js` and `ui.requestEdits`, with detailed cases in `tests/request-input-policy.md`. Rejected raw text/numbers remain inert draft UI data, separate from canonical request values; unrelated edits, role changes, navigation and successful-storage reload preserve them. Any unresolved edit blocks relevant forward steps, review and submission instead of silently submitting a previous valid value. Control characters (including trailing LF, tabs and DEL) are rejected before trim, not silently removed. Inline `aria-invalid` / `aria-describedby` errors persist until that field is corrected. The size preset and transport-mode removal controls explain adjacent to the control when they replace or remove associated raw edits. This is a demo input contract, not a real privacy detector or commercial shipping policy.
 
+### Direction A location picker
+
+Request step 1 starts with `js/components/map-location-picker.js`. It presents sending/receiving endpoint tabs, a reserved map stage, an in-flow search/confirmation bottom sheet, a text route equivalent, and the original native manual fields. A search result or map click only proposes a candidate; `이 위치로 선택` is the explicit commit point. Outside-service candidates remain visible but cannot be confirmed. Changing endpoints invalidates old callbacks; activating the current endpoint does not strand a pending search.
+
+| Map token | Contract |
+|---|---|
+| `--map-action-primary` | violet confirmed/selected action, derived from the primary action role |
+| `--map-action-next` | amber attention/next step, derived from the next-action role |
+| `--map-focus` | shared focus color; 3px focus ring remains visible |
+| `--map-stage-height` | stable 264px minimum reservation during default/loading/error states |
+| `--map-attribution-clearance` | 32px product-control clearance at the bottom of the map canvas |
+
+Local `assets/map-*.svg` markers/controls are byte-identical renamed copies of the approved concept assets. Kakao owns live streets/buildings/labels/tiles and attribution; do not cover attribution with product controls or save provider tiles as local assets. The fake SDK attribution zone is local layout evidence only, not proof of actual provider attribution or tile behavior.
+
+| Picker state | Rendering and recovery |
+|---|---|
+| Idle / unconfigured | Reserved stage and text explanation; manual fields are immediately usable; null config makes no provider request |
+| Loading | Stable skeleton, `aria-busy`, live status; reduced motion disables shimmer; manual fields remain enabled |
+| Ready / search results | Focused search sheet, live result count, wrapping labels, proposed candidate and explicit confirmation |
+| Empty / search error | Text absence/error with search recovery; confirmation stays disabled without an eligible candidate |
+| SDK / network / reverse-geocode error | Stable error text and explicit retry; confirmed/manual values are not cleared |
+| Outside service | Text warning plus disabled confirmation, with keyboard focus returned to search recovery |
+| Disabled current location | Native disabled control plus adjacent scope explanation; no GPS permission request |
+| Confirmed endpoints | Labelled pickup/dropoff markers, text summary and straight demo connector, never real routing/distance/ETA |
+| Manual fallback | Original selects/text inputs and validation remain available in every phase; map confirmation cannot clear rejected raw edits |
+
+The sheet stays in document flow rather than covering the map attribution. At 320/375/430/1280px, real 200% browser zoom and short keyboard-sized viewports, controls wrap and retain 44px targets / 48px primary actions. Short-height layouts use an in-flow action region; focus scrolling keeps search and confirmation clear of bottom navigation. Endpoint tabs support arrow keys; Escape returns from search without committing a location.
+
 ### Dialogs
 
 Native `dialog` keeps a bounded mobile width, dark overlay, visible focus, and action row. Runtime logic owns focus trap, Escape, and focus return; CSS supplies only visual layering.
@@ -101,6 +129,15 @@ Native `dialog` keeps a bounded mobile width, dark overlay, visible focus, and a
 3. Add a new state by reusing semantic class combinations (`notice error`, `success`, `skeleton`, `badge`) and tokens. Do not introduce raw colors, local spacing values, or fixed card heights.
 4. New media must declare dimensions or use an aspect ratio before it loads. Avoid broad blur effects, external fonts, large bitmap hero media, and decorative animation in scrolling routes.
 5. If a new sticky action is added, retain bottom content clearance and test it with focused fields, software keyboard conditions, and the existing bottom navigation.
+6. `main.js` destroys the previous map controller before replacing DOM, and destroys the transient session on route/step teardown. The controller destroys listeners/overlays and guards stale callbacks; the app separately owns the lazy SDK loader. Coordinates, search results, provider objects and errors stay in memory. Only explicit confirmation translates to the existing canonical area/address `form.patch`; schema v1, localStorage shape and staged disclosure remain unchanged.
+
+### Provider and release boundary
+
+Committed `runtime-config.js` is a frozen null fallback loaded before main. The SDK is requested only after explicit map load/retry with valid config; app boot, route visits and rerenders never request it or geolocation. CSP permits only `https://dapi.kakao.com` (script/connect), `https://t1.kakaocdn.net` (script/images) and `https://mts.kakaocdn.net` (images), with no wildcard, REST authorization, arbitrary CDN or `unsafe-eval` exception.
+
+`tools/pages/build-pages.mjs` uses only Node standard libraries to stage `docs/` into disposable `.pages/` and replace only staged `prototype/runtime-config.js`. `KAKAO_MAP_JAVASCRIPT_KEY` is a browser-public JavaScript key, not a server secret: origin restrictions for `https://kkomjirak.github.io`, quotas and alerts are the release security boundary. No REST/admin/client secret belongs in browser code. Local artifact tests use synthetic values only, and the builder never logs the configured value. Its sorted `.pages-manifest.json` records the exact source SHA and hashes every staged file except runtime config; neither staging output nor manifest is committed.
+
+The SHA-pinned Pages workflow runs Node/static/Chromium verification without credentials on PRs; only a verified main push may stage and deploy. The current legacy Pages mode must not be switched by implementation. Independent exact-source approval, separately authorized Pages workflow activation/deployment, and independent public-URL verification remain distinct gates. No GPS, real-time tracking, route API, login or OAuth redirect is implemented. Fake SDK checks do not establish real Kakao authentication, tiles, search/geocoder availability or live attribution.
 
 ## 8. Visual review evidence
 
