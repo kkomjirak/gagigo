@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://dapi.kakao.com https://t1.kakaocdn.net; style-src 'self'; img-src 'self' data: https://t1.kakaocdn.net https://mts.kakaocdn.net; connect-src https://dapi.kakao.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light">
 <title>가지고 · 합성 배송 프로토타입</title>
 <link rel="icon" href="./assets/placeholder-item.svg" type="image/svg+xml">
@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="./css/reset.css">
 <link rel="stylesheet" href="./css/layout.css">
 <link rel="stylesheet" href="./css/components.css">
+<script src="./runtime-config.js"></script>
 <script type="module" src="./js/main.js"></script>
 </head>
 <body>

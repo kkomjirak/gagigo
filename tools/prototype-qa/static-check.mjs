@@ -13,7 +13,16 @@ export function scanSource(source,file='source') {
   ['private fixture pattern',/\b01[016789][- ]?\d{3,4}[- ]?\d{4}\b|[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i],
   ['unsafe embed',/<(?:iframe|object|embed)\b/i]
  ];
- return patterns.filter(([,regex])=>regex.test(source)).map(([rule])=>({file,rule}));
+ // Exceptions apply only to one rule, exact relative file, and exact literal.
+ const exceptions=[
+  ['external URL','js/maps/kakao-loader.js',/\bconst SDK_URL=(['"])https:\/\/dapi\.kakao\.com\/v2\/maps\/sdk\.js\1;/g],
+  ['external URL','index.html',/<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https:\/\/dapi\.kakao\.com https:\/\/t1\.kakaocdn\.net; style-src 'self'; img-src 'self' data: https:\/\/t1\.kakaocdn\.net https:\/\/mts\.kakaocdn\.net; connect-src https:\/\/dapi\.kakao\.com; object-src 'none'; base-uri 'none'; form-action 'none'">/g]
+ ];
+ return patterns.filter(([rule,regex])=>{
+  let checked=source;
+  for(const [allowedRule,allowedFile,literal] of exceptions)if(rule===allowedRule && file===allowedFile)checked=checked.replace(literal,'');
+  return regex.test(checked);
+ }).map(([rule])=>({file,rule}));
 }
 export async function staticCheck(root=fileURLToPath(new URL('../../docs/prototype/',import.meta.url))) {
  const files=[];async function walk(dir){for(const item of await readdir(dir,{withFileTypes:true})){if(item.name==='tests')continue;const p=path.join(dir,item.name);if(item.isDirectory())await walk(p);else if(/\.(?:js|css|html|svg)$/.test(p))files.push(p);}}
