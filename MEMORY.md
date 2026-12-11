@@ -65,7 +65,10 @@
 ## Read-only Map Route
 
 - `#/map` is a separate read-only route implemented by `screens/map.js` and `maps/map-overview-controller.js`. It uses the canonical, already-visible request endpoint text or explicit synthetic fallback labels; it does not alter schema v1/localStorage or persist coordinates/provider objects/queries/responses.
-- The six-item icon+text bottom navigation includes 지도 with `aria-current`; `지도 보기` is the sole lazy-provider trigger. Initial route load/re-render makes no SDK request. The overview controller reuses the existing adapter and destroys its map overlays/listeners on navigation, while null config or SDK error keeps the simple marker-and-straight-line fallback and endpoint text.
+- The six-item icon+text bottom navigation selects one current item by resolved screen, never by href equality: request steps/review → 요청, market/offer → 거래, payment/match/pickup/tracking/delivery/completion → 배송, home/demo/map → their own item. 배송 keeps the selector-owned `primaryRoute` href and existing router guards even when it shares a destination with another tab.
+- Review lesson (t_55994b76): overview initialization must call `drawRoute` then `fitRoute`; markers alone do not establish two-endpoint visibility. Projection-aware synthetic tests cover 320/375/430/1280 and real 200% Chromium zoom, not live Kakao framing/tiles/attribution.
+- `지도 보기` is the sole lazy-provider trigger. Loading uses native disabled `지도 준비 중`; ready uses native disabled `지도 표시 완료`; error/null config restores enabled `지도 다시 시도`. Focus moves from a disabling trigger to the readable status, returns to retry on error only if still there, and never steals focus from another control. Repeated activation and stale completion after teardown cannot load/mount twice.
+- The provider owns an empty, measurable canvas separate from the fallback diagram. Only ready reveals the provider and hides the fallback; all other phases preserve exactly two fallback markers/one connector and endpoint text. Initial route load/re-render makes no SDK request; teardown detaches map overlays/listeners without changing schema/storage/config/loader/adapter.
 
 ## Key-free Pages Staging (Task 6–7)
 

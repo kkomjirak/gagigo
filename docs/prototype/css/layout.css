@@ -118,17 +118,32 @@ section:last-child {
   gap: var(--space-3);
 }
 
-.map-overview-canvas {
-  align-items: center;
+.map-overview-frame {
   background: var(--color-action-primary-subtle);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-md);
+  height: var(--map-stage-height);
+  overflow: hidden;
+  position: relative;
+}
+
+.map-overview-canvas,
+.map-overview-fallback {
+  inset: 0;
+  position: absolute;
+}
+
+/* The provider gets a measurable, empty mount; the diagram is never its child. */
+.map-overview-canvas { visibility: hidden; }
+[data-route-map][data-phase="ready"] .map-overview-canvas { visibility: visible; }
+[data-route-map] [hidden] { display: none; }
+
+.map-overview-fallback {
+  align-items: center;
+  background: var(--color-action-primary-subtle);
   display: flex;
   justify-content: space-between;
-  min-height: var(--map-stage-height);
-  overflow: hidden;
   padding: var(--space-6);
-  position: relative;
 }
 
 .map-overview-line {

@@ -95,7 +95,19 @@ The sheet stays in document flow rather than covering the map attribution. At 32
 
 `#/map` is an independent, direct-linkable route overview. The six-item bottom navigation uses an icon plus Korean text label and exactly one `aria-current="page"` state. The map screen reads the currently visible canonical request endpoints; missing or undisclosable endpoint text is replaced with the explicit synthetic labels `DEMO 보내는 곳 · 합성 경로 안내` and `DEMO 받는 곳 · 합성 경로 안내`. It never writes storage, changes schema v1, requests geolocation, exposes a provider DTO, or offers search, edit, distance, ETA, route-finding, recent places, or tracking.
 
-The default is a fixed-height tokenized fallback diagram with one departure marker, one arrival marker, and a straight connector. `지도 보기` is the only action that constructs the existing lazy Kakao adapter. Loading, null-config, SDK failure, and teardown preserve the exact endpoint text and fallback diagram; the map controller owns only its own adapter lifecycle. Provider attribution remains inside the canvas and no GAGIGO control is layered over it. The route action is 48px; every nav item remains at least 44px at 320px, 200% zoom, and larger breakpoints. The fallback is intentionally static under reduced motion.
+Current navigation is selected by the resolved screen, not matching destination hrefs: all request steps/review select 요청; market/offer screens select 거래; payment/match/pickup/tracking/delivery/completion select 배송; home/demo/map select their own item. 배송 retains its status/role-dependent destination and existing route guards even when the href duplicates 요청 or 거래. There is exactly one current item among the six links.
+
+The default is a fixed-height tokenized fallback diagram with one departure marker, one arrival marker, and a straight connector. The provider gets a separate empty, measurable canvas, never the fallback's child DOM. Only ready reveals that canvas and hides the fallback, preventing duplicate markers/connector and product overlays over provider attribution. After markers/connector are drawn, the existing adapter's `fitRoute` frames both endpoints. Loading, null-config, SDK failure, and teardown preserve the exact endpoint text; the controller owns only its own adapter lifecycle.
+
+| Overview phase | Action / focus / diagram |
+|---|---|
+| Idle | Enabled `지도 보기`; no SDK request until activation; fallback visible |
+| Loading | Native disabled `지도 준비 중`, `aria-busy=true`; fallback visible; focused trigger hands focus to the readable status |
+| Ready | Native disabled `지도 표시 완료`; two provider markers and one connector; fallback hidden; completion announced |
+| Error / unconfigured | Enabled `지도 다시 시도`; fallback visible; restore trigger focus only if focus is still on the loading status |
+| Teardown | Detach listener and destroy adapter; ignore late resolution/rejection; never announce or move focus into the old route |
+
+The route action is 48px; every nav item remains at least 44px at 320px, 200% zoom, and larger breakpoints. The fallback is intentionally static under reduced motion. Projection-aware fake-SDK regression covers marker rectangles and fake attribution containment at 320/375/430/1280px and real 200% Chromium zoom. Its linear projection is test-only: real Kakao projection, SDK child-DOM behavior, tiles, live two-endpoint framing and attribution remain unverified by these tests; no credential was retrieved or live provider proof claimed.
 
 ### Dialogs
 

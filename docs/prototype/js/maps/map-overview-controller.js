@@ -11,7 +11,20 @@ export function routeEndpoints(request={}){
 export function mountMapOverviewController({root,adapter,announce=()=>{}}){
  let destroyed=false,loading=false;
  const action=root.querySelector?.('[data-map-overview-action]');
- const setPhase=(phase,message='')=>{root.dataset.phase=phase;root.setAttribute?.('aria-busy',String(phase==='loading'));const status=root.querySelector?.('[data-map-overview-status]');if(status)status.textContent=message;};
+ const status=root.querySelector?.('[data-map-overview-status]');
+ const diagram=root.querySelector?.('[data-map-overview-fallback]');
+ const setPhase=(phase,message='')=>{
+  root.dataset.phase=phase;root.setAttribute?.('aria-busy',String(phase==='loading'));
+  if(status)status.textContent=message;
+  if(diagram)diagram.hidden=phase==='ready';
+  if(action){
+   // Keep keyboard focus on a readable status while its trigger is disabled.
+   if(phase==='loading' && action.ownerDocument?.activeElement===action)status?.focus();
+   action.disabled=phase==='loading' || phase==='ready';
+   action.textContent=phase==='loading'?'지도 준비 중':phase==='ready'?'지도 표시 완료':phase==='idle'?'지도 보기':'지도 다시 시도';
+   if(['error','unconfigured'].includes(phase) && status && action.ownerDocument?.activeElement===status)action.focus();
+  }
+ };
  async function load(){
   if(destroyed || loading || root.dataset.phase==='ready')return;
   loading=true;setPhase('loading','지도를 준비하고 있습니다.');
@@ -20,7 +33,7 @@ export function mountMapOverviewController({root,adapter,announce=()=>{}}){
    await adapter.loadMap({container:root.querySelector('[data-map-canvas]'),center,level:5,onMapClick:()=>{}});
    if(destroyed)return;
    const pickup={...DEMO_SERVICE_AREAS.demo_hapjeong.center},dropoff={...DEMO_SERVICE_AREAS.demo_seongsu.center};
-   adapter.setMarkers({pickup,dropoff,candidate:null});adapter.drawRoute({pickup,dropoff});
+   adapter.setMarkers({pickup,dropoff,candidate:null});adapter.drawRoute({pickup,dropoff});adapter.fitRoute();
    setPhase('ready','지도에는 출발지와 도착지만 표시됩니다. 실제 길찾기가 아닙니다.');announce('읽기 전용 지도가 준비되었습니다.');
   }catch(error){
    if(destroyed)return;
