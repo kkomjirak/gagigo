@@ -2,6 +2,7 @@ import {readFile, writeFile, readdir, lstat, realpath, mkdir, rm} from 'node:fs/
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
+import {publicationMarker} from './public-integrity.mjs';
 
 const configPath = 'prototype/runtime-config.js';
 const sourceConfig = 'globalThis.__GAGIGO_RUNTIME_CONFIG__ ??= Object.freeze({kakaoMapJavaScriptKey:null});';
@@ -49,9 +50,11 @@ export async function buildPages({source, output, manifest, sourceSha, key}) {
   if ((staged.stat && !staged.stat.isDirectory()) || (evidence.stat && !evidence.stat.isFile())) fail('UNSAFE_DESTINATION');
   const files = await collect(sourceRoot);
   if (files.find(file => file.path === configPath)?.bytes.toString('utf8').trim() !== sourceConfig) fail('SOURCE_CONFIG_NOT_NULL');
+  const marker = files.find(file => file.path === publicationMarker.path);
+  if (!marker || marker.bytes.length !== 0) fail('INVALID_PUBLICATION_MARKER');
   const encoded = JSON.stringify({kakaoMapJavaScriptKey:key}).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
   const generated = `globalThis.__GAGIGO_RUNTIME_CONFIG__ = Object.freeze(${encoded});\n`;
-  const hashes = files.filter(file => file.path !== configPath).map(file => ({path:file.path, sha256:createHash('sha256').update(file.bytes).digest('hex')}));
+  const hashes = files.filter(file => file.path !== configPath && file.path !== publicationMarker.path).map(file => ({path:file.path, sha256:createHash('sha256').update(file.bytes).digest('hex')}));
   // Validation and source reads finish before replacing either disposable target.
   await rm(staged.resolved, {recursive:true, force:true});
   await rm(evidence.resolved, {force:true});
@@ -61,7 +64,7 @@ export async function buildPages({source, output, manifest, sourceSha, key}) {
       await mkdir(path.dirname(target), {recursive:true});
       await writeFile(target, file.path === configPath ? generated : file.bytes, {mode:0o644});
     }
-    await writeFile(evidence.resolved, `${JSON.stringify({sourceSha, files:hashes}, null, 2)}\n`, {mode:0o600});
+    await writeFile(evidence.resolved, `${JSON.stringify({schemaVersion:2, sourceSha, files:hashes, publicationMarkers:[publicationMarker]}, null, 2)}\n`, {mode:0o600});
   } catch {
     await rm(staged.resolved, {recursive:true, force:true});
     await rm(evidence.resolved, {force:true});

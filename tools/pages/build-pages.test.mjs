@@ -6,6 +6,8 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
+import {createServer} from 'node:http';
+import {publicationMarker,validatePagesManifest,verifyPublicContent} from './public-integrity.mjs';
 
 const script = fileURLToPath(new URL('./build-pages.mjs', import.meta.url));
 const sourceSha = 'a'.repeat(40);
@@ -48,7 +50,7 @@ test('recursive staging changes only generated config, preserves source, and pro
   assert.deepEqual(scope.__GAGIGO_RUNTIME_CONFIG__,{kakaoMapJavaScriptKey:key});
   assert.ok(Object.isFrozen(scope.__GAGIGO_RUNTIME_CONFIG__));
   const manifest=JSON.parse(await readFile(f.manifest,'utf8'));
-  assert.deepEqual(manifest,{sourceSha,files:(await tree(f.output)).filter(f=>f.path!=='prototype/runtime-config.js')});
+  assert.deepEqual(manifest,{schemaVersion:2,sourceSha,files:(await tree(f.output)).filter(f=>!['prototype/runtime-config.js','.nojekyll'].includes(f.path)),publicationMarkers:[publicationMarker]});
   assert.deepEqual((await tree(f.output)).filter(f=>f.path!=='prototype/runtime-config.js'),before.filter(f=>f.path!=='prototype/runtime-config.js'));
   assert.equal((await tree(f.output)).some(f=>f.path.includes('manifest')),false);
   assert.equal((await readFile(path.join(f.source,'prototype/runtime-config.js'),'utf8')).includes(key),false);
@@ -152,4 +154,60 @@ test('workflow gates secret-free PR verification before push-only artifact stagi
   assert.match(workflow,/enablement: false/);assert.match(workflow,/path: \.pages\s/);
   assert.match(workflow,/pages: write/);assert.match(workflow,/id-token: write/);
   assert.doesNotMatch(workflow,/workflow_dispatch|pull_request_target|build_type|printenv|set -x/);
+});
+test('missing or nonempty source marker is rejected before replacing an artifact',async t=>{
+  const f=await fixture(t);assert.equal(run(f).status,0);
+  const before=await tree(f.output),approved=await readFile(f.manifest);
+  await rm(path.join(f.source,'.nojekyll'));
+  assert.notEqual(run(f).status,0);assert.deepEqual(await tree(f.output),before);assert.deepEqual(await readFile(f.manifest),approved);
+  await writeFile(path.join(f.source,'.nojekyll'),'not-a-marker');
+  assert.notEqual(run(f).status,0);assert.deepEqual(await readFile(f.manifest),approved);
+});
+test('artifact-only marker is preserved locally but never requested over HTTP, including marker 404',async t=>{
+  const f=await fixture(t);assert.equal(run(f).status,0);
+  const manifest=JSON.parse(await readFile(f.manifest,'utf8')),calls=[];
+  const result=await verifyPublicContent(manifest,'https://example.test/site/',async url=>{
+    const relative=decodeURIComponent(new URL(url).pathname.replace('/site/',''));calls.push(relative);
+    return {status:()=>relative==='.nojekyll'?404:200,body:()=>readFile(path.join(f.output,relative))};
+  });
+  assert.deepEqual(result,{verifiedContent:2,artifactOnlyMarkers:1});assert.equal(calls.includes('.nojekyll'),false);
+  assert.equal((await readFile(path.join(f.output,'.nojekyll'))).length,0);
+});
+test('actual content 404, hidden content 404, transport failure and byte mismatch still fail closed',async t=>{
+  const f=await fixture(t);await writeFile(path.join(f.source,'.content'),'public-content');assert.equal(run(f).status,0);
+  const manifest=JSON.parse(await readFile(f.manifest,'utf8'));
+  for(const missing of ['index.html','.content'])await assert.rejects(verifyPublicContent(manifest,'https://example.test/',async url=>({status:()=>new URL(url).pathname===`/${missing}`?404:200,body:()=>readFile(path.join(f.output,decodeURIComponent(new URL(url).pathname.slice(1))))})),/non-200/);
+  await assert.rejects(verifyPublicContent(manifest,'https://example.test/',async()=>{throw new Error('private-response');}),/non-200/);
+  await assert.rejects(verifyPublicContent(manifest,'https://example.test/',async()=>({status:()=>200,body:async()=>Buffer.from('wrong-bytes')})),/integrity mismatch/);
+});
+test('real HTTP marker omission passes while a missing published content response fails',async t=>{
+  const f=await fixture(t);assert.equal(run(f).status,0);
+  const manifest=JSON.parse(await readFile(f.manifest,'utf8')),hits=[];let missingContent=false;
+  const server=createServer(async(request,response)=>{
+    const relative=decodeURIComponent(new URL(request.url,'http://localhost').pathname.slice(1));hits.push(relative);
+    if(relative==='.nojekyll' || (missingContent && relative==='index.html')){response.writeHead(404);response.end();return;}
+    try{response.writeHead(200);response.end(await readFile(path.join(f.output,relative)));}catch{response.end();}
+  });
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  t.after(()=>new Promise(resolve=>server.close(resolve)));
+  const root=`http://127.0.0.1:${server.address().port}/`;
+  const get=async url=>{const response=await fetch(url,{redirect:'error'});return {status:()=>response.status,body:async()=>Buffer.from(await response.arrayBuffer())};};
+  assert.equal((await get(new URL('.nojekyll',root))).status(),404);hits.length=0;
+  assert.deepEqual(await verifyPublicContent(manifest,root,get),{verifiedContent:2,artifactOnlyMarkers:1});
+  assert.equal(hits.includes('.nojekyll'),false);
+  missingContent=true;await assert.rejects(verifyPublicContent(manifest,root,get),/non-200/);
+});
+test('old manifests and relabelled/missing markers cannot silently bypass content verification',()=>{
+  const entry={path:'index.html',sha256:hash('content')};
+  const current={schemaVersion:2,sourceSha,files:[entry],publicationMarkers:[publicationMarker]};
+  assert.equal(validatePagesManifest(current),current);
+  for(const invalid of [
+    {sourceSha,files:[entry,{...publicationMarker}]},
+    {...current,publicationMarkers:[]},
+    {...current,publicationMarkers:[{...entry}]},
+    {...current,publicationMarkers:[{...publicationMarker,sha256:hash('wrong')}]},
+    {...current,files:[publicationMarker]},
+    {...current,files:[entry,entry]},
+    ...['../escape','/absolute','a//b','a/./b','a%2fb','a?query','a#hash','a\\b','https:other','prototype/runtime-config.js'].map(path=>({...current,files:[{path,sha256:entry.sha256}]}))
+  ])assert.throws(()=>validatePagesManifest(invalid));
 });

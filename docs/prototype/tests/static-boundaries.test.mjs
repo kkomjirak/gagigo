@@ -2,6 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import {sca
 for(const source of ['fetch("https://example.test")','node.innerHTML=user','navigator.geolocation.getCurrentPosition(fn)','<input type="file">','<script src="https://cdn.example.test/a.js">','<button onclick="bad()">','<input name="cvc">','<img src="/absolute.svg">'])test(`static detector rejects ${source}`,()=>assert.ok(scanSource(source,'probe.html').length));
 test('safe DOM and relative modules pass static scan',()=>assert.deepEqual(scanSource("import {el} from './format.js'; node.textContent=user;",'probe.js'),[]));
 const sdk="const SDK_URL='https://dapi.kakao.com/v2/maps/sdk.js';";
+for(const source of ["eval('user')","new Function('user')","Function('user')"])test('first-party string execution stays forbidden '+source,()=>assert.ok(scanSource(source,'js/main.js').some(row=>row.rule==='string execution')));
 test('only exact SDK base in loader and exact CSP in entry are allowed',()=>{
  assert.deepEqual(scanSource(sdk,'js/maps/kakao-loader.js'),[]);
  assert.ok(scanSource(sdk,'js/maps/other.js').length);

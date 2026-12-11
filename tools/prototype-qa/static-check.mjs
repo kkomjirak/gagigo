@@ -6,6 +6,7 @@ export function scanSource(source,file='source') {
   ['external URL',/https?:\/\/(?!www\.w3\.org\/2000\/svg)|(?:src|href|from)\s*=?\s*["']\/\//],
   ['network/permission API',/\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|getCurrentPosition|watchPosition|getUserMedia|serviceWorker)\b|navigator\s*\.\s*(?:geolocation|contacts)/],
   ['HTML insertion',/\b(?:innerHTML|outerHTML|insertAdjacentHTML)\b|document\s*\.\s*write\b/],
+  ['string execution',/\b(?:eval|Function)\s*\(/],
   ['inline handler/style',/<[^>]+\s(?:on[a-z]+|style)\s*=/i],
   ['upload or financial input',/<input\b[^>]*(?:type\s*=\s*["']?file|name\s*=\s*["']?(?:cvc|cardNumber|accountNumber))/i],
   ['absolute asset path',/(?:src|href)\s*=\s*["']\/(?!\/)|url\(["']?\//i],
@@ -16,7 +17,7 @@ export function scanSource(source,file='source') {
  // Exceptions apply only to one rule, exact relative file, and exact literal.
  const exceptions=[
   ['external URL','js/maps/kakao-loader.js',/\bconst SDK_URL=(['"])https:\/\/dapi\.kakao\.com\/v2\/maps\/sdk\.js\1;/g],
-  ['external URL','index.html',/<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https:\/\/dapi\.kakao\.com https:\/\/t1\.kakaocdn\.net; style-src 'self'; img-src 'self' data: https:\/\/t1\.kakaocdn\.net https:\/\/mts\.kakaocdn\.net; connect-src https:\/\/dapi\.kakao\.com; object-src 'none'; base-uri 'none'; form-action 'none'">/g]
+  ['external URL','index.html',/<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval'; script-src-elem 'self' https:\/\/dapi\.kakao\.com\/v2\/maps\/sdk\.js https:\/\/t1\.kakaocdn\.net\/mapjsapi\/js\/main\/ https:\/\/t1\.kakaocdn\.net\/mapjsapi\/js\/libs\/services\/; script-src-attr 'none'; style-src 'self'; style-src-attr 'unsafe-hashes' 'sha256-hOMd\+Dhp2F5DIE1FLRBnLXtb7tSSEC8PtoDU2BkpGr4=' 'sha256-ZTE8WChksKcyL0yzqwIws\/8UdwXbailo\/WpbjazUIik='; img-src 'self' data: https:\/\/t1\.kakaocdn\.net https:\/\/mts\.kakaocdn\.net; connect-src https:\/\/dapi\.kakao\.com; object-src 'none'; base-uri 'none'; form-action 'none'">/g]
  ];
  return patterns.filter(([rule,regex])=>{
   let checked=source;
