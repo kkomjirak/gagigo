@@ -23,7 +23,22 @@ for(const width of [320,375,430,1280])test(`projected fake frames two endpoints 
 test('projected fake endpoint framing at real 200% zoom',async()=>{
  const profile=test.info().outputPath('overview-zoom-profile');await mkdir(path.join(profile,'Default'),{recursive:true});await writeFile(path.join(profile,'Default','Preferences'),JSON.stringify({partition:{default_zoom_level:{x:Math.log(2)/Math.log(1.2)}}}));
  const context=await chromium.launchPersistentContext(profile,{channel:'chromium',headless:true,viewport:null,args:['--window-size=1280,1000']});
- try{const page=await context.newPage();await fakeOverview(page);await page.goto('http://127.0.0.1:8000/docs/prototype/#/map');expect(await page.evaluate(()=>devicePixelRatio)).toBe(2);await page.locator('[data-map-overview-action]').click();await expectFramed(page);await page.locator('.map-overview-frame').scrollIntoViewIfNeeded();await page.screenshot({path:test.info().outputPath('projected-200pct.png'),fullPage:false});await writeFile(test.info().outputPath('zoom-metrics.json'),JSON.stringify(await page.evaluate(()=>({dpr:devicePixelRatio,width:innerWidth,scroll:document.documentElement.scrollWidth,canvas:(()=>{const r=document.querySelector('[data-map-canvas]').getBoundingClientRect();return {width:r.width,height:r.height};})()})),null,2));}finally{await context.close();}
+ try{
+  const page=await context.newPage();await fakeOverview(page);
+  await page.goto('http://127.0.0.1:8000/docs/prototype/#/map');
+  expect(await page.evaluate(()=>devicePixelRatio)).toBe(2);
+  await page.locator('[data-map-overview-action]').click();await expectFramed(page);
+  await page.locator('.map-overview-frame').scrollIntoViewIfNeeded();
+  // Raw CDP avoids Playwright's clipped capture at real browser zoom.
+  const session=await context.newCDPSession(page);
+  const {data}=await session.send('Page.captureScreenshot',{format:'png',fromSurface:true,captureBeyondViewport:false});
+  await writeFile(test.info().outputPath('projected-200pct.png'),Buffer.from(data,'base64'));
+  const metrics=await page.evaluate(()=>{
+   const box=document.querySelector('[data-map-canvas]').getBoundingClientRect();
+   return {dpr:devicePixelRatio,width:innerWidth,scroll:document.documentElement.scrollWidth,canvas:{width:box.width,height:box.height}};
+  });
+  await writeFile(test.info().outputPath('zoom-metrics.json'),JSON.stringify(metrics,null,2));
+ }finally{await context.close();}
 });
 test('delayed failure disables double activation and restores keyboard retry; ready is complete',async({page})=>{
  await fakeOverview(page);let requests=0,release;const pending=new Promise(resolve=>{release=resolve;});
