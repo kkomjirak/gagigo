@@ -62,6 +62,11 @@
 - Approved `assets/map-*.svg` copies are byte-identical to `docs/map-concept/assets/`. `tools/prototype-qa/fixtures/` contains synthetic-only SDK/helpers; local map tests never exercise real provider authentication/tiles/geocoder. Local traces are off to avoid capturing SDK query strings; network evidence is limited to origin/pathname/method/type/status. The release config also sets `PLAYWRIGHT_NO_COPY_PROMPT=1`: Playwright 1.65.2 otherwise attaches automatic failure DOM/ARIA snapshots containing provider addresses even when traces/screenshots are off.
 - `playwright.public.config.mjs` selects only the release smoke source and requires the exact public URL plus an approved manifest. It is excluded from local regression and has NOT been run. Independent reviewer exact-SHA approval is still required before any deployment.
 
+## Read-only Map Route
+
+- `#/map` is a separate read-only route implemented by `screens/map.js` and `maps/map-overview-controller.js`. It uses the canonical, already-visible request endpoint text or explicit synthetic fallback labels; it does not alter schema v1/localStorage or persist coordinates/provider objects/queries/responses.
+- The six-item icon+text bottom navigation includes 지도 with `aria-current`; `지도 보기` is the sole lazy-provider trigger. Initial route load/re-render makes no SDK request. The overview controller reuses the existing adapter and destroys its map overlays/listeners on navigation, while null config or SDK error keeps the simple marker-and-straight-line fallback and endpoint text.
+
 ## Key-free Pages Staging (Task 6–7)
 
 - `tools/pages/build-pages.mjs` (Node standard libraries only) validates SHA/config and stages `docs/` into disposable `.pages/`. Source runtime-config stays frozen null; only staged runtime-config receives the browser-public key from the environment, without logging it. Output/manifest must be explicit sibling `.pages` / `.pages-manifest.json` targets outside source. Overlap, symlink and invalid-config checks run before replacement; source symlinks are rejected.

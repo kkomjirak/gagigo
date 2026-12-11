@@ -83,7 +83,7 @@ section:last-child {
   bottom: 0;
   display: grid;
   gap: var(--space-1);
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   padding: var(--space-2) var(--space-2) max(var(--space-2), env(safe-area-inset-bottom));
   position: sticky;
   z-index: var(--z-sticky);
@@ -93,6 +93,7 @@ section:last-child {
   align-items: center;
   border-radius: var(--radius-sm);
   display: flex;
+  flex-direction: column;
   font-size: var(--text-xs);
   font-weight: var(--font-weight-medium);
   justify-content: center;
@@ -100,6 +101,63 @@ section:last-child {
   padding: var(--space-1);
   text-align: center;
   text-decoration: none;
+}
+
+.bottom-nav-icon {
+  font-size: var(--text-label);
+  line-height: var(--leading-tight);
+}
+
+.bottom-nav-label {
+  line-height: var(--leading-tight);
+  overflow-wrap: anywhere;
+}
+
+.map-overview-stage {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.map-overview-canvas {
+  align-items: center;
+  background: var(--color-action-primary-subtle);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  display: flex;
+  justify-content: space-between;
+  min-height: var(--map-stage-height);
+  overflow: hidden;
+  padding: var(--space-6);
+  position: relative;
+}
+
+.map-overview-line {
+  background: var(--map-action-primary);
+  block-size: var(--border-strong-width);
+  inset-inline: var(--space-10);
+  position: absolute;
+  transform: rotate(-11deg);
+}
+
+.map-overview-marker {
+  align-items: center;
+  background: var(--color-surface);
+  border: var(--border-strong-width) solid var(--map-action-primary);
+  border-radius: var(--radius-pill);
+  color: var(--map-action-primary);
+  display: inline-flex;
+  font-size: var(--text-caption);
+  font-weight: var(--font-weight-display);
+  min-height: var(--touch-min);
+  padding-inline: var(--space-3);
+  position: relative;
+  z-index: 1;
+}
+
+.map-overview-marker-dropoff {
+  border-color: var(--map-action-next);
+  color: var(--color-ink);
+  margin-block-start: var(--space-12);
 }
 
 .bottom-nav a[aria-current="page"] {

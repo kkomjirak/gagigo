@@ -15,6 +15,7 @@ import {render as pickup} from './screens/pickup.js';
 import {render as tracking} from './screens/tracking.js';
 import {render as delivery} from './screens/delivery.js';
 import {render as completion} from './screens/completion.js';
+import {render as map} from './screens/map.js';
 import {validateRequest,modes} from './schema.js';
 import {paymentRefs} from './reducer.js';
 import {createMockGateway} from './components/payment-panel.js';
@@ -25,16 +26,18 @@ import {mountMapController} from './maps/map-controller.js';
 import {readMapRuntimeConfig,createInertMapAdapter} from './maps/provider-adapter.js';
 import {createKakaoSdkLoader} from './maps/kakao-loader.js';
 import {createKakaoMapAdapter} from './maps/kakao-adapter.js';
+import {mountMapOverviewController} from './maps/map-overview-controller.js';
 const store=createStore(),app=document.getElementById('app'),live=document.getElementById('live');
 const gateway=createMockGateway({onResult:(type,refs,key)=>dispatch(type,refs,{actorRole:'mock',actorId:'demo_gateway'},key)});
 const ui={error:'',marketLoadState:'ready'};
-let route=null,router=null,mapController=null,mapSession=null,sdkLoader=createKakaoSdkLoader();
-function destroyMap(){mapController?.destroy();mapController=null;mapSession?.destroy();mapSession=null;}
+let route=null,router=null,mapController=null,mapSession=null,mapOverviewController=null,sdkLoader=createKakaoSdkLoader();
+function destroyMap(){mapController?.destroy();mapController=null;mapSession?.destroy();mapSession=null;mapOverviewController?.destroy();mapOverviewController=null;}
 function createLazyMapAdapter(){
  let delegate=createInertMapAdapter();
  return {loadMap(options){delegate.destroy();const key=readMapRuntimeConfig().kakaoMapJavaScriptKey;delegate=key?createKakaoMapAdapter({loader:sdkLoader,key}):createInertMapAdapter();return delegate.loadMap(options);},setCenter:point=>delegate.setCenter(point),searchPlaces:query=>delegate.searchPlaces(query),reverseGeocode:point=>delegate.reverseGeocode(point),setMarkers:points=>delegate.setMarkers(points),drawRoute:points=>delegate.drawRoute(points),fitRoute:()=>delegate.fitRoute(),destroy:()=>delegate.destroy()};
 }
 function mountMap(){const root=app.querySelector('[data-map-picker]');if(!root)return;mapSession=createMapSession();mapController=mountMapController({root,session:mapSession,adapter:createLazyMapAdapter(),getRequest:()=>selectView(store.getState()).request,onConfirm:confirmMapAddress,announce});}
+function mountMapOverview(){const root=app.querySelector('[data-route-map]');if(!root)return;mapOverviewController=mountMapOverviewController({root,adapter:createLazyMapAdapter(),announce});}
 function confirmMapAddress(endpoint,candidate){
  const r=store.getState().order.request,area=endpoint==='pickup'?'pickupArea':'deliveryArea',address=endpoint==='pickup'?'pickupAddress':'deliveryAddress',patch={[area]:candidate.areaCode,[address]:candidate.addressText};
  const next={...r,...patch};if((r.pickupAddress===r.deliveryAddress)!==(next.pickupAddress===next.deliveryAddress))patch.sameAddressAcknowledged=false;
@@ -42,10 +45,10 @@ function confirmMapAddress(endpoint,candidate){
  ui.formErrors=(ui.formErrors||[]).filter(error=>!Object.hasOwn(patch,error.path));syncRequestErrors();app.querySelector('[data-request-manual]')?.replaceWith(requestManualFields(selectView(store.getState()).request,ui));
  const summary=document.getElementById('form-errors');if(summary){if(!ui.formErrors.length)summary.remove();else summary.querySelector('ul').replaceChildren(...ui.formErrors.map(error=>el('li',{},error.message)));}store.flush();return true;
 }
-const screens={home,demo,request,market,payment,match,pickup,tracking,delivery,completion};
+const screens={home,demo,request,market,payment,match,pickup,tracking,delivery,completion,map};
 function announce(message){live.textContent=message;}
 function syncRequestErrors(){ui.requestEdits=store.getState().ui.requestEdits || [];const raw=requestInputErrors(store.getState());ui.formErrors=[...raw,...(ui.formErrors || []).filter(e=>e.code!=='REJECTED_INPUT' && !raw.some(r=>r.path===e.path))];}
-function render(next=route,position=null){if(!next)return;destroyMap();route=next;syncRequestErrors();const v=selectView(store.getState()),content=(screens[next.screen] || home)(v,next,ui);app.replaceChildren(...appShell(v,next,content,store.getPersistence(),ui.error || next.message));mountMap();const heading=app.querySelector('h1');if(position){const target=position.focus && document.getElementById(position.focus);(target || heading)?.focus();window.scrollTo(0,position.y);}else heading?.focus();}
+function render(next=route,position=null){if(!next)return;destroyMap();route=next;syncRequestErrors();const v=selectView(store.getState()),content=(screens[next.screen] || home)(v,next,ui);app.replaceChildren(...appShell(v,next,content,store.getPersistence(),ui.error || next.message));mountMap();mountMapOverview();const heading=app.querySelector('h1');if(position){const target=position.focus && document.getElementById(position.focus);(target || heading)?.focus();window.scrollTo(0,position.y);}else heading?.focus();}
 router=createRouter({window,store,onRoute:render});
 function confirmAction(title,description,execute,trigger){store.flush();const dialog=el('dialog',{'aria-labelledby':'dialog-title','aria-describedby':'dialog-description'},el('h2',{id:'dialog-title'},title),el('p',{id:'dialog-description'},description),el('div',{class:'actions'},button('취소','dialog.cancel'),button('확인하고 진행','dialog.confirm',{}, {class:'primary'})));document.body.append(dialog);const close=()=>{dialog.close();dialog.remove();if(trigger?.isConnected)trigger.focus();else app.querySelector('h1')?.focus();};dialog.addEventListener('cancel',event=>{event.preventDefault();close();});dialog.addEventListener('click',event=>{const action=event.target.closest('[data-action]')?.dataset.action;if(action==='dialog.cancel')close();if(action==='dialog.confirm'){close();execute();}});dialog.addEventListener('keydown',event=>{if(event.key!=='Tab')return;const targets=[...dialog.querySelectorAll('button')];if(event.shiftKey && document.activeElement===targets[0]){event.preventDefault();targets.at(-1).focus();}else if(!event.shiftKey && document.activeElement===targets.at(-1)){event.preventDefault();targets[0].focus();}});dialog.showModal();dialog.querySelector('button').focus();}
 function dispatch(type,payload={},actor=null,key){

@@ -91,6 +91,12 @@ Local `assets/map-*.svg` markers/controls are byte-identical renamed copies of t
 
 The sheet stays in document flow rather than covering the map attribution. At 320/375/430/1280px, real 200% browser zoom and short keyboard-sized viewports, controls wrap and retain 44px targets / 48px primary actions. Short-height layouts use an in-flow action region; focus scrolling keeps search and confirmation clear of bottom navigation. Endpoint tabs support arrow keys; Escape returns from search without committing a location.
 
+### Read-only route map
+
+`#/map` is an independent, direct-linkable route overview. The six-item bottom navigation uses an icon plus Korean text label and exactly one `aria-current="page"` state. The map screen reads the currently visible canonical request endpoints; missing or undisclosable endpoint text is replaced with the explicit synthetic labels `DEMO 보내는 곳 · 합성 경로 안내` and `DEMO 받는 곳 · 합성 경로 안내`. It never writes storage, changes schema v1, requests geolocation, exposes a provider DTO, or offers search, edit, distance, ETA, route-finding, recent places, or tracking.
+
+The default is a fixed-height tokenized fallback diagram with one departure marker, one arrival marker, and a straight connector. `지도 보기` is the only action that constructs the existing lazy Kakao adapter. Loading, null-config, SDK failure, and teardown preserve the exact endpoint text and fallback diagram; the map controller owns only its own adapter lifecycle. Provider attribution remains inside the canvas and no GAGIGO control is layered over it. The route action is 48px; every nav item remains at least 44px at 320px, 200% zoom, and larger breakpoints. The fallback is intentionally static under reduced motion.
+
 ### Dialogs
 
 Native `dialog` keeps a bounded mobile width, dark overlay, visible focus, and action row. Runtime logic owns focus trap, Escape, and focus return; CSS supplies only visual layering.
